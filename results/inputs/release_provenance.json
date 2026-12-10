@@ -1,0 +1,31 @@
+{
+  "historical_manifest_sha256": {
+    "speakers.csv": "f346af927e3579fcb5c6c385fe0eb86838eb9cde0acc435deec47483d635c99b",
+    "utterances.csv": "9ca7bed1c446ec05a145c3b73b3ef45c4fbc2ef28d0cb6285d736c22a9db3d39",
+    "crop_assignments.csv": "fd99efe63ecf78afbfbd58792e241b629596c7b1d09ba7418d7721d28261bf9f",
+    "enrollment_subsets.csv": "8098e4a95157dacdadfa5bc238947ef76533c71ecd92940780a7f1cd746292a2"
+  },
+  "portable_manifest_sha256": {
+    "speakers.csv": "f346af927e3579fcb5c6c385fe0eb86838eb9cde0acc435deec47483d635c99b",
+    "utterances.csv": "28980c88917f9b84a3e502a300f659b41bd81c9cbb2cef996495e01fb6347c35",
+    "crop_assignments.csv": "fd99efe63ecf78afbfbd58792e241b629596c7b1d09ba7418d7721d28261bf9f",
+    "enrollment_subsets.csv": "8098e4a95157dacdadfa5bc238947ef76533c71ecd92940780a7f1cd746292a2"
+  },
+  "files_byte_identical_to_scored_manifests": [
+    "speakers.csv",
+    "crop_assignments.csv",
+    "enrollment_subsets.csv"
+  ],
+  "utterances_change": "audio_path only, rewritten to data/voxceleb1/<utterance_id>.wav",
+  "primary_settings_sha256": "49608dd06c83386594da5bc61fb26af76ea6e18491d726a85263b0c03615c4ad",
+  "secondary_settings_sha256": "7517e66a28844ba31670da7bb82e0e98b801aecea0bc50d6472476d10f457f7e",
+  "noise_pool_hashes": {
+    "demand_all": "a934341ebf55866a7e0c52768ee5ed228d456d524b69a16195684d8759eb1aba",
+    "demand_test": "1bf256538d41689a8a9af9b6ab84edc771e81ddda4fa221e8b896b08863bf336",
+    "musan_noise": "e9cc32dfb68603a930eab247f6af31038e74af933e8d2b50048bf41e199601b7"
+  },
+  "demand_tune_hash": "a25178e50d841fef243c27b6580ed9fb5a19011ce0e4b7047b1f759809529736",
+  "n_final_speakers": 160,
+  "n_test_crops_in_scored_run": 2801,
+  "centroid_paired_intervals": "paired_speaker_bootstrap_90 computed from speaker_counts.csv.gz after those counts matched the archived predictions; archived paper.py stored the point difference only"
+}

@@ -1,0 +1,9 @@
+{
+  "plan_draw_size": 160,
+  "applied_draw_size": 160,
+  "rehearsal": false,
+  "n_resamples": 10000,
+  "bootstrap_seed": 0,
+  "equivalence_margin_pp": 1.0,
+  "interval": "paired_speaker_bootstrap_90"
+}

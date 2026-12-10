@@ -1,0 +1,17 @@
+paths: configs/paths.yaml
+frame_rate: 25
+duration_mismatch_abs_sec: 0.5
+duration_mismatch_rel: 0.05
+speaker_partition_seed: 0
+split_seed: 0
+enrollment_seeds: [0, 1, 2, 3, 4]
+enrollment_pool_size: 20
+budgets: [2, 5, 10, 20]
+n_dev_speakers: 40
+n_final_speakers: 160
+min_enroll_videos: 2
+min_enroll_utts: 20
+min_test_videos: 2
+min_test_utts: 10
+vox1_meta: references/vox1_meta.csv
+vox2_meta: references/vox2_meta.csv

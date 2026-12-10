@@ -1,0 +1,40 @@
+[project]
+name = "speaker-id"
+version = "0.1.0"
+description = "Closed-set speaker identification on frozen pretrained speaker embeddings."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "huggingface_hub",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "scikit-learn",
+    "scipy",
+    "soundfile",
+    "speechbrain",
+    "torch",
+    "torchaudio",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+speaker-id = "speaker_id.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[dependency-groups]
+dev = ["pytest"]

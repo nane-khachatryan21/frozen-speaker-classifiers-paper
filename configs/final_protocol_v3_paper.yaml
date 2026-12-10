@@ -1,0 +1,8 @@
+partition: final
+predictions: results/final_run/predictions
+metrics: results/final_run/metrics.csv
+geometry: results/final_run/cosine_pairs.csv.gz
+output_dir: results/final_run/paper
+n_resamples: 10000
+bootstrap_seed: 0
+bootstrap_draw_size: 160

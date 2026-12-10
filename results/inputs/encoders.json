@@ -1,0 +1,33 @@
+[
+  {
+    "name": "ecapa_vox2",
+    "hf_id": "yangwang825/ecapa-tdnn-vox2",
+    "revision": "c605f57148d4e910d4241eec714d7bc948220adb",
+    "weight_sha256": "e7bd11f91b37f02b64a58d4d7bead289d4fc28f8510868a973bd95c685bfe04a",
+    "embedding_dim": 192,
+    "input_layout": "(1, samples) waveform into frozen fbank and embedding modules; embedding mean-norm skipped",
+    "output_shape": [
+      1,
+      1,
+      192
+    ],
+    "status": "ok",
+    "detail": "verified on a cropped enrollment waveform; embedding dim 192",
+    "synthetic": false
+  },
+  {
+    "name": "ecapa2",
+    "hf_id": "Jenthe/ECAPA2",
+    "revision": "207cb6d137c671a12ba820ebec3b719549b06c0f",
+    "weight_sha256": "9b12f6bfdb641297eb7a8c04993d0a62944586e4a1db52cc2ba86aec08980570",
+    "embedding_dim": 192,
+    "input_layout": "(1, samples); scripted keyword labels='embedding'",
+    "output_shape": [
+      1,
+      192
+    ],
+    "status": "ok",
+    "detail": "verified on a cropped enrollment waveform; embedding dim 192",
+    "synthetic": false
+  }
+]

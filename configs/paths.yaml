@@ -1,0 +1,7 @@
+metadata_root: data/voxceleb1_meta
+audio_root: data/voxceleb1
+noise_root: data/demand
+cache_root: cache
+manifest_dir: manifests/final_content_v1
+references_dir: references
+results_root: results

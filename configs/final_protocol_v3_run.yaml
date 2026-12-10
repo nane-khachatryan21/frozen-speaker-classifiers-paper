@@ -1,0 +1,67 @@
+paths:
+  metadata_root: data/voxceleb1_meta
+  audio_root: data/voxceleb1
+  noise_root: data/demand
+  cache_root: cache
+  manifest_dir: manifests/final_content_v1
+  references_dir: references
+  results_root: results
+protocol: configs/protocol.yaml
+run_id: final_protocol_v3
+partition: final
+allow_final_eval: true
+experiment: protocol_score
+max_speakers: 160
+require_all_speakers: true
+min_runnable_speakers: 160
+encoders:
+- ecapa_vox2
+- ecapa2
+classifiers:
+- centroid
+- logistic_regression
+- linear_svm
+- rbf_svm
+budgets:
+- 2
+- 5
+- 10
+- 20
+enrollment_seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+noise_seeds:
+- 0
+- 1
+- 2
+score_snrs:
+- 0
+- 10
+- 20
+score_blocks:
+- primary_familiar
+- primary_heldout
+- secondary_heldout
+- musan_primary
+- musan_secondary
+noise_conditions:
+- name: clean
+standardize: false
+target_sample_rate: 16000
+noise_seed: 0
+cache_version: v2
+crop_seconds: 2.0
+crop_rule: from_start
+noise_protocol: demand_ch01_paired
+tuning_rule: frozen_from_development_protocol_v3
+frozen_settings_path: results/inputs/frozen_settings.json
+secondary_settings_path: results/inputs/frozen_settings_secondary.json
+development_encoder_records: results/inputs/encoders.json
+development_noise_pools: results/inputs/noise_pools.json
+musan_root: data/musan
+run_noisy_selection: false
+verify_snr: true
+output_dir: results/final_run

@@ -1,0 +1,53 @@
+{
+  "package_version": "0.1.0",
+  "python": "3.11.14",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.0",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "pyyaml": "6.0.3",
+    "soundfile": "0.14.0",
+    "torch": "2.15.0",
+    "torchaudio": "2.11.1",
+    "speechbrain": "1.1.2",
+    "huggingface_hub": "2.4.0"
+  },
+  "run_id": "final_protocol_v3",
+  "encoders": [
+    {
+      "name": "ecapa_vox2",
+      "hf_id": "yangwang825/ecapa-tdnn-vox2",
+      "revision": "c605f57148d4e910d4241eec714d7bc948220adb",
+      "weight_sha256": "e7bd11f91b37f02b64a58d4d7bead289d4fc28f8510868a973bd95c685bfe04a",
+      "embedding_dim": 192,
+      "input_layout": "(1, samples) waveform into frozen fbank and embedding modules; embedding mean-norm skipped",
+      "output_shape": [
+        1,
+        1,
+        192
+      ],
+      "status": "ok",
+      "detail": "embedded fixed crops",
+      "synthetic": false
+    },
+    {
+      "name": "ecapa2",
+      "hf_id": "Jenthe/ECAPA2",
+      "revision": "207cb6d137c671a12ba820ebec3b719549b06c0f",
+      "weight_sha256": "9b12f6bfdb641297eb7a8c04993d0a62944586e4a1db52cc2ba86aec08980570",
+      "embedding_dim": 192,
+      "input_layout": "(1, samples); scripted keyword labels='embedding'",
+      "output_shape": [
+        1,
+        192
+      ],
+      "status": "ok",
+      "detail": "embedded fixed crops",
+      "synthetic": false
+    }
+  ]
+}

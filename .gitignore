@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+*.egg-info/
+dist/
+build/
+
+# Local datasets, weights, and generated noise inventories stay out of the release.
+data/
+cache/
+*.wav
+*.flac
+manifests/final_content_v1/noise_recordings.csv

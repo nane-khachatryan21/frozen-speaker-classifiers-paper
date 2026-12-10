@@ -1,0 +1,43 @@
+{
+  "n_demand_environments": 17,
+  "tune_environments": [
+    "DKITCHEN",
+    "DWASHING",
+    "NPARK",
+    "OHALLWAY",
+    "OOFFICE",
+    "PRESTO",
+    "SPSQUARE",
+    "TBUS",
+    "TMETRO"
+  ],
+  "test_environments": [
+    "DLIVING",
+    "NFIELD",
+    "NRIVER",
+    "OMEETING",
+    "PCAFETER",
+    "PSTATION",
+    "STRAFFIC",
+    "TCAR"
+  ],
+  "pools_disjoint": true,
+  "noise_added_to": "test_recordings_only",
+  "enrollment_audio": "original",
+  "musan_status": "missing",
+  "n_musan_noise_files": 0,
+  "musan_in_hyperparameter_selection": false,
+  "musan_description": "Held out from back-end tuning. Both retained encoder training recipes used MUSAN.",
+  "content_hashes": {
+    "demand_all": "a934341ebf55866a7e0c52768ee5ed228d456d524b69a16195684d8759eb1aba",
+    "demand_tune": "a25178e50d841fef243c27b6580ed9fb5a19011ce0e4b7047b1f759809529736",
+    "demand_test": "1bf256538d41689a8a9af9b6ab84edc771e81ddda4fa221e8b896b08863bf336"
+  },
+  "cache_id_seed0_snr0": {
+    "demand_all": "paired_s0_snr0_ch01_a934341ebf55",
+    "demand_tune": "demand_tune_paired_s0_snr0_ch01_a25178e50d84",
+    "demand_test": "demand_test_paired_s0_snr0_ch01_1bf256538d41"
+  },
+  "pools_cannot_share_a_cache": true,
+  "historical_demand_all_id_preserved": true
+}

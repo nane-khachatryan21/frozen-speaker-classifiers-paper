@@ -1,0 +1,18 @@
+{
+  "manifest_sha256": {
+    "speakers.csv": "f346af927e3579fcb5c6c385fe0eb86838eb9cde0acc435deec47483d635c99b",
+    "utterances.csv": "28980c88917f9b84a3e502a300f659b41bd81c9cbb2cef996495e01fb6347c35",
+    "crop_assignments.csv": "fd99efe63ecf78afbfbd58792e241b629596c7b1d09ba7418d7721d28261bf9f",
+    "enrollment_subsets.csv": "8098e4a95157dacdadfa5bc238947ef76533c71ecd92940780a7f1cd746292a2"
+  },
+  "candidates_sha256": "ba20ca65fb8d89e99e20e203cfed75931702f1977d87b9a5957dab087177c23d",
+  "decisions_sha256": "d43ee1ffa0d7457a2b8cf178dbd78ab792d5760f68dc471096c4100332a08a80",
+  "n_pairs_reviewed": 0,
+  "n_confirmed": 0,
+  "historical_manifest_sha256": {
+    "speakers.csv": "f346af927e3579fcb5c6c385fe0eb86838eb9cde0acc435deec47483d635c99b",
+    "utterances.csv": "9ca7bed1c446ec05a145c3b73b3ef45c4fbc2ef28d0cb6285d736c22a9db3d39",
+    "crop_assignments.csv": "fd99efe63ecf78afbfbd58792e241b629596c7b1d09ba7418d7721d28261bf9f",
+    "enrollment_subsets.csv": "8098e4a95157dacdadfa5bc238947ef76533c71ecd92940780a7f1cd746292a2"
+  }
+}
