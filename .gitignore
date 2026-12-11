@@ -14,3 +14,4 @@ cache/
 *.wav
 *.flac
 manifests/final_content_v1/noise_recordings.csv
+results/reproduced/

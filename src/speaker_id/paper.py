@@ -333,6 +333,157 @@ def _validate_final_predictions(frame: pd.DataFrame, n_test_crops: int) -> None:
                 raise ValueError("Test IDs or labels differ between final prediction cells.")
 
 
+def normalize_snr(value) -> str:
+    text = str(value).strip()
+    if text.lower() in {"none", "nan"}:
+        return "none"
+    return f"{float(text):.1f}"
+
+
+def speaker_count_table(predictions: pd.DataFrame) -> pd.DataFrame:
+    """Correct and total test crops for one prediction table.
+
+    The keys match the released ``speaker_counts.csv.gz`` rows: one count per
+    classifier, condition, enrollment list, noise assignment, and speaker.
+    """
+    frame = predictions.copy()
+    frame["snr_db"] = frame["snr_db"].map(normalize_snr) if "snr_db" in frame.columns else "none"
+    frame["n_correct"] = (frame["y_pred"].astype(str) == frame["y_true"].astype(str)).astype(int)
+    keys = [
+        "encoder",
+        "budget",
+        "tuning_rule",
+        "noise_pool",
+        "snr_db",
+        "classifier",
+        "enrollment_seed",
+        "noise_seed",
+        "speaker_id",
+    ]
+    counts = (
+        frame.groupby(keys, dropna=False, sort=False)
+        .agg(n_correct=("n_correct", "sum"), n_crops=("n_correct", "size"))
+        .reset_index()
+    )
+    counts["budget"] = counts["budget"].astype(int)
+    counts["enrollment_seed"] = counts["enrollment_seed"].astype(int)
+    counts["noise_seed"] = counts["noise_seed"].astype(int)
+    return counts
+
+
+def _resample_weights(n_speakers: int, n_resamples: int, seed: int, size: int) -> np.ndarray:
+    draws = np.random.default_rng(seed).integers(0, n_speakers, size=(n_resamples, size))
+    weights = np.zeros((n_resamples + 1, n_speakers), dtype=np.int32)
+    weights[0] = 1
+    np.add.at(weights, (np.arange(1, n_resamples + 1)[:, None], draws), 1)
+    return weights
+
+
+def _paired_difference_from_counts(
+    counts: pd.DataFrame,
+    left: str,
+    right: str,
+    n_resamples: int = N_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+    draw_size: int = FINAL_DRAW_SIZE,
+) -> tuple[float, float, float]:
+    """Point difference and 5th/95th percentiles, in percentage points.
+
+    ``left`` minus ``right``. Speaker draws, crop weights, and the average over
+    enrollment lists and noise assignments follow ``_bootstrap_accuracy``.
+    """
+    index = ["speaker_id", "enrollment_seed", "noise_seed"]
+    parts = []
+    for name in (left, right):
+        part = counts[counts["classifier"].astype(str) == name][index + ["n_correct", "n_crops"]]
+        parts.append(part.rename(columns={"n_correct": name, "n_crops": f"{name}_crops"}))
+    merged = parts[0].merge(parts[1], on=index, validate="one_to_one")
+    if not np.array_equal(merged[f"{left}_crops"].to_numpy(), merged[f"{right}_crops"].to_numpy()):
+        raise ValueError(f"{left} and {right} do not share test-crop totals")
+    fields = [left, right, "n_crops"]
+    grouped = merged.rename(columns={f"{left}_crops": "n_crops"}).groupby(index, sort=True)[fields].sum()
+    speakers = grouped.index.get_level_values("speaker_id").unique()
+    weights = _resample_weights(len(speakers), n_resamples, seed, draw_size)
+    enrollment_averages = []
+    for _, enrollment in grouped.groupby(level="enrollment_seed"):
+        assignment_averages = []
+        for _, assignment in enrollment.groupby(level="noise_seed"):
+            per_speaker = assignment.droplevel(["enrollment_seed", "noise_seed"]).reindex(speakers, fill_value=0)
+            totals = weights @ per_speaker[fields].to_numpy(dtype=np.int32)
+            assignment_averages.append(totals[:, :2] / totals[:, 2, None])
+        enrollment_averages.append(np.mean(assignment_averages, axis=0))
+    accuracy = np.mean(enrollment_averages, axis=0)
+    samples = (accuracy[1:, 0] - accuracy[1:, 1]) * 100.0
+    low, high = np.quantile(samples, [0.05, 0.95])
+    return float((accuracy[0, 0] - accuracy[0, 1]) * 100.0), float(low), float(high)
+
+
+CONDITION_COLUMNS = ["encoder", "budget", "tuning_rule", "noise_pool", "snr_db"]
+TRAINED_CLASSIFIERS = ("logistic_regression", "linear_svm", "rbf_svm")
+
+
+def release_intervals(
+    counts: pd.DataFrame,
+    n_resamples: int = N_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+    draw_size: int = FINAL_DRAW_SIZE,
+) -> pd.DataFrame:
+    """Centroid and RBF-minus-linear intervals for every condition in ``counts``.
+
+    One seed-0 draw is shared by every contrast in a condition. The point values
+    and percentiles are calculated before any rounding.
+    """
+    rows = []
+    index = ["speaker_id", "enrollment_seed", "noise_seed"]
+    names = (*TRAINED_CLASSIFIERS, "centroid")
+    for key, subset in counts.groupby(CONDITION_COLUMNS, sort=False):
+        values = key if isinstance(key, tuple) else (key,)
+        merged = None
+        for name in names:
+            part = subset[subset["classifier"].astype(str) == name][index + ["n_correct", "n_crops"]]
+            part = part.rename(columns={"n_correct": name, "n_crops": f"{name}_crops"})
+            merged = part if merged is None else merged.merge(part, on=index, validate="one_to_one")
+        crop_columns = [f"{name}_crops" for name in names]
+        if merged[crop_columns].nunique(axis=1).max() != 1:
+            raise ValueError(f"Classifiers do not share test crops for {values}")
+        fields = [*names, "n_crops"]
+        grouped = merged.rename(columns={"centroid_crops": "n_crops"}).groupby(index, sort=True)[fields].sum()
+        speakers = grouped.index.get_level_values("speaker_id").unique()
+        weights = _resample_weights(len(speakers), n_resamples, seed, draw_size)
+        enrollment_averages = []
+        for _, enrollment in grouped.groupby(level="enrollment_seed"):
+            assignment_averages = []
+            for _, assignment in enrollment.groupby(level="noise_seed"):
+                per_speaker = assignment.droplevel(["enrollment_seed", "noise_seed"]).reindex(speakers, fill_value=0)
+                totals = weights @ per_speaker[fields].to_numpy(dtype=np.int32)
+                assignment_averages.append(totals[:, :-1] / totals[:, -1, None])
+            enrollment_averages.append(np.mean(assignment_averages, axis=0))
+        accuracy = np.mean(enrollment_averages, axis=0)
+        point = (accuracy[0, :3] - accuracy[0, 3]) * 100.0
+        samples = (accuracy[1:, :3] - accuracy[1:, 3:4]) * 100.0
+        low, high = np.quantile(samples, [0.05, 0.95], axis=0)
+        kernel_point = float((accuracy[0, 2] - accuracy[0, 1]) * 100.0)
+        kernel_samples = (accuracy[1:, 2] - accuracy[1:, 1]) * 100.0
+        kernel_low, kernel_high = (float(value) for value in np.quantile(kernel_samples, [0.05, 0.95]))
+        base = dict(zip(CONDITION_COLUMNS, values))
+        for classifier_index, classifier in enumerate(TRAINED_CLASSIFIERS):
+            rows.append({
+                **base,
+                "classifier": classifier,
+                "accuracy_difference_pp": float(point[classifier_index]),
+                "centroid_difference_low_pp": float(low[classifier_index]),
+                "centroid_difference_high_pp": float(high[classifier_index]),
+                "centroid_equivalent_within_1pp": bool(low[classifier_index] > -MARGIN_PP and high[classifier_index] < MARGIN_PP),
+                "centroid_below_zero": bool(high[classifier_index] < 0.0),
+                "centroid_below_minus_one": bool(high[classifier_index] < -MARGIN_PP),
+                "rbf_minus_linear_pp": kernel_point,
+                "rbf_minus_linear_low_pp": kernel_low,
+                "rbf_minus_linear_high_pp": kernel_high,
+                "rbf_linear_equivalent_within_1pp": bool(kernel_low > -MARGIN_PP and kernel_high < MARGIN_PP),
+            })
+    return pd.DataFrame(rows)
+
+
 def run_paper(config_path: str) -> None:
     from speaker_id.config import load_config, resolve_path
 
@@ -356,18 +507,21 @@ def run_paper(config_path: str) -> None:
 
     kernel = []
     baselines = []
+    counts = []
     for path in files:
         predictions = pd.read_csv(path, low_memory=False)
         if final:
             _validate_final_predictions(predictions, completion["n_test_crops"])
         kernel.append(equivalence_table(predictions, n_resamples=n_resamples, seed=seed, draw_size=draw_size))
         baselines.append(centroid_contrasts(predictions))
+        counts.append(speaker_count_table(predictions))
     equivalence = pd.concat(kernel, ignore_index=True)
     if final and (equivalence["rehearsal"].any() or equivalence.duplicated(_condition_columns(equivalence)).any()):
         raise ValueError("Final reports require complete, unique conditions from the 160-speaker run.")
     output.mkdir(parents=True, exist_ok=True)
     equivalence.to_csv(output / "equivalence.csv", index=False)
     pd.concat(baselines, ignore_index=True).to_csv(output / "centroid_contrasts.csv", index=False)
+    pd.concat(counts, ignore_index=True).to_csv(output / "speaker_counts.csv.gz", index=False)
     if config.get("metrics"):
         metrics = pd.read_csv(resolve_path(config["metrics"]), low_memory=False)
         factors = _condition_columns(metrics) + ["classifier"]
